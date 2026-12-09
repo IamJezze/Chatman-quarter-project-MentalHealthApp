@@ -1,71 +1,48 @@
-# Engineering Design Document
+# Engineering Design Document (EDD)
 
+## 1. Overview
+The application is a modular terminal-based Python wellness check-in tool that administers a revamped 9-item PHQ-9 questionnaire, validates user ratings (`0–3`), evaluates total score and safety flags, and prints a structured summary report with tailored actions and support resources.
 
-## Overview
+### Major Components & Interactions
+1. **CLI Session Controller (`run_session`, `main` in `main.py`):** Prints the header and non-clinical disclaimer, iterates through `CUSTOM_QUESTIONS`, gathers an optional location filter, calls `evaluate_checkin()`, prints `format_summary()`, and catches `KeyboardInterrupt`.
+2. **Domain & Configuration Data (`CustomQuestion`, `Facility`, `SCALE_LABELS`, `CUSTOM_QUESTIONS`, `SEVERITY_ACTIONS`, `DOMAIN_ACTIONS`, `DEFAULT_FACILITIES`):** Holds immutable question metadata (`qid`, `prompt`, `domain`, `is_safety_item`), facility records, scale labels, severity tier recommendations, domain-specific tips, and default support options.
+3. **Validation & Evaluation Engine (`prompt_rating`, `get_severity_band`, `evaluate_checkin`):** Enforces integer `0–3` ratings, validates list length alignment, computes total score (`0–27`), maps severity tiers, appends domain tips for items scoring `>= 2`, and prepends urgent safety instructions when `is_safety_item and score > 0`.
+4. **Resource Filter & Report Formatter (`filter_facilities`, `format_summary`):** Filters facilities via case-insensitive substring matching on `location` (with full-list fallback) and formats the final terminal summary.
 
-[Provide a system-level explanation of:
+### High-Level Data Flow
+1. User runs `main.py` -> `main()` invokes `run_session()`.
+2. `run_session()` prints the title and non-clinical disclaimer.
+3. For each question in `CUSTOM_QUESTIONS`, `prompt_rating()` reads raw string input, parses an integer, checks `0 <= value <= 3`, and appends the validated `int` to `scores: list[int]`.
+4. `run_session()` prompts for an optional location filter (`str`).
+5. `evaluate_checkin()` calculates `total`, `severity`, `safety_triggered`, `actions`, and `facilities`.
+6. `format_summary()` builds and prints the summary report.
 
-- major components of your application and how they interact.
-- data flow at a high level
+## 2. System Diagrams
 
-A friend should be able to read this section and, at a glance, understand how the application works. ]
-
-## System Diagrams
-
-[This document must include one or more of the following:
-
-- block diagram of your proposed functions and modules, including external libraries
-- flowchart of logic for critical flows
-- mockups of any program-driven user interfaces, if applicable]
-
-## Technical Details
-
-
-### Inputs
-
-[What information will you take from the user? How will you take it (terminal, UI, file, ext)? What data types will you need to store user-entered information? ]
-
-#### Handling bad inputs
-
-[How will your app handle bad user inputs?] 
-
-### Logic
-
-[At a high level, describe the logic you will need to apply. What Python tools will you use to capture that logic? For loops, while loops, exceptions?] 
-
-### Functions
-
-[How will you break your flow of logic up into functions? Write some psuedo code for your `main()` function to show how your app will coordinate its duties.]
-
-``` python
-def main():
-    """
-    function calls go below here
-    """
-    pass
-
-main()
-```
-
-### Libraries
-
-[How can you leverage external libraries to:
-
-- take advantage of functionality already written and tested by others?
-- improve the performance, user experience, or features in your application?
-
-All apps should leverage libraries. ]
-
-### Output
-
-[What exactly will you output to the user? Options could be:
-
-- printing a report to the terminal at the end of a program
-- repeatedly giving users updates on an iterative process
-- creating a file based on user-entered data
-
-If applicable, show an example output below:]
-
-```
-
-```
+### Block Diagram (Modules, Functions & Standard Library)
+```text
++-------------------------------------------------------------------+
+|                        Python Standard Library                    |
+|               dataclasses | typing (Callable, Optional)           |
++---------------------------------+---------------------------------+
+                                  |
+                                  v
++-------------------------------------------------------------------+
+|                             main.py                               |
+|                                                                   |
+|  [Data] CustomQuestion, Facility, SCALE_LABELS, CUSTOM_QUESTIONS, |
+|         SEVERITY_ACTIONS, DOMAIN_ACTIONS, DEFAULT_FACILITIES      |
+|                                                                   |
+|  main() --> run_session()                                         |
+|               |-- prompt_rating() --------> list[int] (9 scores)  |
+|               |-- evaluate_checkin() -----> evaluation dict       |
+|               |     |-- get_severity_band()                       |
+|               |     +-- filter_facilities()                       |
+|               +-- format_summary() -------> terminal report string  |
++---------------------------------+---------------------------------+
+                                  | tested by
+                                  v
++-------------------------------------------------------------------+
+|                      tests/test_checkin.py                        |
+|        unittest: boundaries, safety override, input retries       |
++-------------------------------------------------------------------+
