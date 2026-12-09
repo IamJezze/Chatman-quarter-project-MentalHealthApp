@@ -6,6 +6,23 @@ A terminal-based Python wellness check-in application built on the PHQ-9 framewo
 ## Author
 Jesse James Chatman Jr. (`@jchatmanjr`)
 
+## How to use
+-Read the non-clinical disclaimer displayed at startup.
+
+Answer all 9 check-in prompts by entering a whole number from 0 to 3:
+
+0 = Not at all
+
+1 = Several days
+
+2 = More than half the days
+
+3 = Nearly every day
+
+Optionally enter a city, state, or ZIP keyword to filter support resources (or press Enter to view all default resources).
+
+Review your total score (0–27), severity band, recommended actions, and support options. Press Ctrl+C at any time to exit cleanly.
+
 ## Repository & Branch Workflow
 - Repository template: `lastname-cpw102-quarter-project`
 - Documentation branch: `planning`
