@@ -1,0 +1,28 @@
+[Start main()]
+      |
+      v
+[Call run_session()] --> Print Title & Non-Clinical Disclaimer
+      |
+      v
+[Loop over 9 CustomQuestions]
+      |
+      +---> [prompt_rating()] --> Read input -> strip()
+      |                                 |
+      |                          Valid int in 0..3?
+      |                          /               \
+      |                        No                 Yes
+      |                        /                   \
+      |            Print error & retry        Append int to scores
+      |
+[Prompt optional location string]
+      |
+      v
+[evaluate_checkin(questions, scores, facilities, location)]
+      |-- total = sum(scores) -> get_severity_band(total)
+      |-- actions = list(SEVERITY_ACTIONS[severity])
+      |-- For (q, score): if score >= 2 and q.domain in DOMAIN_ACTIONS -> append tip
+      |-- If any(q.is_safety_item and score > 0) -> insert 988/911 alert at index 0
+      |-- matched_facilities = filter_facilities(pool, location)
+      |
+      v
+[format_summary(evaluation)] --> Print Summary Report --> [End]

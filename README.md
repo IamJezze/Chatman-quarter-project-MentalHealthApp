@@ -1,25 +1,21 @@
-# [Project name]
+# Revamped PHQ-9 Wellness Check-In
 
-## Project description
-
-Describe what your project does and who it helps.
+## Project Description
+A terminal-based Python wellness check-in application built on the PHQ-9 framework and revamped with custom reflection questions, severity tiers, domain-specific actions, and safety/care resource routing. It helps users reflect on recent mood, energy, sleep, focus, and safety in plain language without acting as a clinical diagnosis.
 
 ## Author
+Jesse James Chatman Jr. (`@jchatmanjr`)
 
-Add your name and, optionally, your GitHub username.
+## Repository & Branch Workflow
+- Repository template: `lastname-cpw102-quarter-project`
+- Documentation branch: `planning`
+- Deliverable: Unmerged Pull Request from `planning` containing `README.md`, PRD, and EDD updates.
 
-## Environment setup
+## Environment Setup
+Requires **Python 3.11+**.
 
-List the Python version and the commands to create and activate a virtual environment.
-
-## Dependencies
-
-Explain how to install any packages your project needs.
-
-## Running the project
-
-Give the command to start the program and one example of how to use it.
-
-## Running the tests
-
-Give the command to run the unit tests.
+### Create and Activate a Virtual Environment
+- **macOS / Linux:**
+  ```bash
+  python3 -m venv .venv
+  source .venv/bin/activate
